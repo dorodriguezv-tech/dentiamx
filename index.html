@@ -148,6 +148,16 @@ form.wa p{font-size:14px;color:var(--txt2);margin-bottom:18px}
 .f input:focus,.f select:focus{outline:2px solid var(--cian);border-color:transparent}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 form.wa .btn{width:100%;justify-content:center;margin-top:6px}
+.btn-azul{background:var(--pri);color:#fff;box-shadow:0 8px 22px rgba(10,90,140,.3)}
+.btn-azul:hover{background:var(--azul)}
+form.wa .wa-alt{margin-top:10px}
+.f input:invalid.tocado,.f select:invalid.tocado{border-color:#c62828}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+form.wa .aviso{min-height:0;margin:0;font-size:14px;font-weight:600}
+form.wa .aviso:not(:empty){margin:4px 0 10px;padding:10px 12px;border-radius:10px}
+form.wa .aviso.ok{background:#e7f6ec;color:#14532d}
+form.wa .aviso.error{background:#fdecea;color:#8a1c1c}
+form.wa button[disabled]{opacity:.7;cursor:wait}
 @media(max-width:860px){.contacto .grid{grid-template-columns:1fr}}
 @media(max-width:480px){.row2{grid-template-columns:1fr}}
 
@@ -436,23 +446,30 @@ dialog.visor::backdrop{background:rgba(5,20,32,.82)}
   <div class="wrap grid">
     <div class="reveal">
       <h2>Agenda una demostración en tu consultorio</h2>
-      <p class="sub">Te mostramos DENT-IA funcionando con un paciente de ejemplo y resolvemos tus dudas por WhatsApp. Sin compromiso.</p>
+      <p class="sub">Te mostramos DENT-IA funcionando con un paciente de ejemplo y resolvemos tus dudas. Sin compromiso.</p>
     </div>
-    <form class="wa reveal" id="waForm">
-      <h3>Pide informes por WhatsApp</h3>
-      <p>Llena los datos y se abrirá WhatsApp con tu mensaje listo para enviar.</p>
-      <div class="f"><label for="nombre">Nombre</label><input id="nombre" required placeholder="Dra. Ana Pérez" autocomplete="name"></div>
+    <form class="wa reveal" id="contactForm" novalidate>
+      <h3>Déjanos tus datos</h3>
+      <p>Te contactamos para agendar tu demostración.</p>
+      <div class="f"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required maxlength="100" placeholder="Dra. Ana Pérez" autocomplete="name"></div>
       <div class="row2">
-        <div class="f"><label for="clinica">Clínica / consultorio</label><input id="clinica" placeholder="Clínica Sonrisa"></div>
-        <div class="f"><label for="ciudad">Ciudad</label><input id="ciudad" placeholder="Guadalajara"></div>
+        <div class="f"><label for="ciudad">Ciudad</label><input id="ciudad" name="ciudad" required maxlength="80" placeholder="Guadalajara" autocomplete="address-level2"></div>
+        <div class="f"><label for="estado">Estado</label>
+          <select id="estado" name="estado" required><option value="">Elige tu estado</option><option>Aguascalientes</option><option>Baja California</option><option>Baja California Sur</option><option>Campeche</option><option>Chiapas</option><option>Chihuahua</option><option>Ciudad de México</option><option>Coahuila</option><option>Colima</option><option>Durango</option><option>Estado de México</option><option>Guanajuato</option><option>Guerrero</option><option>Hidalgo</option><option>Jalisco</option><option>Michoacán</option><option>Morelos</option><option>Nayarit</option><option>Nuevo León</option><option>Oaxaca</option><option>Puebla</option><option>Querétaro</option><option>Quintana Roo</option><option>San Luis Potosí</option><option>Sinaloa</option><option>Sonora</option><option>Tabasco</option><option>Tamaulipas</option><option>Tlaxcala</option><option>Veracruz</option><option>Yucatán</option><option>Zacatecas</option></select>
+        </div>
       </div>
-      <div class="f"><label for="sillones">Número de sillones</label>
-        <select id="sillones"><option>1</option><option>2 a 3</option><option>4 a 6</option><option>Más de 6 / varias sucursales</option></select>
+      <div class="row2">
+        <div class="f"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" required inputmode="tel" maxlength="20" placeholder="33 1234 5678" autocomplete="tel"></div>
+        <div class="f"><label for="correo">Correo</label><input id="correo" name="correo" type="email" required maxlength="120" placeholder="ana@clinica.mx" autocomplete="email"></div>
       </div>
-      <button class="btn btn-wa" type="submit">
+      <!-- Trampa para robots: una persona no ve ni llena este campo. -->
+      <input type="text" name="_honey" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="aviso" id="formAviso" role="status" aria-live="polite"></p>
+      <button class="btn btn-azul" type="submit" id="formEnviar">Enviar mis datos</button>
+      <a class="btn btn-wa js-wa wa-alt" href="#" data-msg="Hola, quiero información de DENT-IA.">
         <svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm5.9 15.3c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3z"/></svg>
-        Enviar por WhatsApp
-      </button>
+        O escríbenos por WhatsApp
+      </a>
     </form>
   </div>
 </section>
@@ -488,26 +505,64 @@ dialog.visor::backdrop{background:rgba(5,20,32,.82)}
 <dialog class="visor" id="visor" aria-label="Captura ampliada"><div class="visor-x"><span></span><button type="button">Cerrar</button></div><img alt=""></dialog>
 
 <script>
-/* ====== CAMBIA AQUÍ TU NÚMERO DE WHATSAPP ======
-   Formato: 52 + 10 dígitos, sin espacios ni signos. Ej: 5213312345678 o 523312345678 */
-const WHATSAPP = "520000000000";
+/* WhatsApp: 52 + 10 digitos, sin espacios ni signos. */
+const WHATSAPP = "525548691391";
+/* Los datos del formulario llegan a este correo por FormSubmit (formsubmit.co).
+   La primera vez FormSubmit manda un correo de activacion a esta direccion:
+   hay que abrirlo y confirmar. Despues se puede cambiar el correo por el
+   alias aleatorio que da FormSubmit, para no dejarlo visible en la pagina. */
+const CORREO_DESTINO = "dorodriguezv@gmail.com";
 
-function abrirWA(msg){
-  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
-}
 document.querySelectorAll(".js-wa").forEach(a=>{
   a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(a.dataset.msg);
   a.target = "_blank"; a.rel = "noopener";
 });
-document.getElementById("waForm").addEventListener("submit", e=>{
+
+const form = document.getElementById("contactForm");
+const aviso = document.getElementById("formAviso");
+const enviar = document.getElementById("formEnviar");
+function avisar(texto, tipo){ aviso.textContent = texto; aviso.className = "aviso " + tipo; }
+
+form.addEventListener("submit", async e=>{
   e.preventDefault();
+  form.querySelectorAll("input,select").forEach(x=>x.classList.add("tocado"));
   const v = id => document.getElementById(id).value.trim();
-  let m = "Hola, soy " + v("nombre") + ". Me interesa DENT-IA.";
-  if (v("clinica")) m += "\nClínica: " + v("clinica");
-  if (v("ciudad"))  m += "\nCiudad: " + v("ciudad");
-  m += "\nSillones: " + v("sillones");
-  m += "\n¿Me pueden dar informes y agendar una demostración?";
-  abrirWA(m);
+  const tel = v("telefono").replace(/[^0-9]/g, "");
+  if (!form.checkValidity()){
+    avisar("Completa nombre, ciudad, estado, teléfono y correo.", "error");
+    form.querySelector(":invalid").focus(); return;
+  }
+  if (tel.length < 10){
+    avisar("Escribe el teléfono a 10 dígitos.", "error");
+    document.getElementById("telefono").focus(); return;
+  }
+  if (form._honey.value) return;
+  enviar.disabled = true; enviar.textContent = "Enviando...";
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/" + CORREO_DESTINO, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: "DENT-IA: nuevo contacto de " + v("nombre"),
+        _template: "table",
+        _captcha: "false",
+        Nombre: v("nombre"),
+        Ciudad: v("ciudad"),
+        Estado: v("estado"),
+        "Teléfono": v("telefono"),
+        Correo: v("correo"),
+        _replyto: v("correo")
+      })
+    });
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok || String(d.success) === "false") throw new Error(d.message || r.status);
+    form.reset(); form.querySelectorAll(".tocado").forEach(x=>x.classList.remove("tocado"));
+    avisar("¡Gracias! Recibimos tus datos y te contactaremos pronto.", "ok");
+  } catch (err) {
+    avisar("No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.", "error");
+  } finally {
+    enviar.disabled = false; enviar.textContent = "Enviar mis datos";
+  }
 });
 document.getElementById("y").textContent = new Date().getFullYear();
 
